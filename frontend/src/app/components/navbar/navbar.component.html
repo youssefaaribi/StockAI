@@ -1,0 +1,60 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <a routerLink="/dashboard" class="navbar-brand">
+      <span class="brand-icon">📦</span>
+      <span class="brand-text">StockAI</span>
+    </a>
+
+    <button class="menu-toggle" (click)="toggleMenu()">
+      <span class="hamburger"></span>
+    </button>
+
+    <div class="navbar-menu" [class.active]="isMenuOpen">
+      @if (isLoggedIn) {
+        <div class="nav-links">
+          <a routerLink="/dashboard" routerLinkActive="active" (click)="isMenuOpen = false">
+            Dashboard
+          </a>
+          <a routerLink="/products" routerLinkActive="active" (click)="isMenuOpen = false">
+            Produits
+          </a>
+          <a routerLink="/movements" routerLinkActive="active" (click)="isMenuOpen = false">
+            Mouvements
+          </a>
+          <a routerLink="/predictions" routerLinkActive="active" (click)="isMenuOpen = false">
+            Predictions IA
+          </a>
+          <a routerLink="/alerts" routerLinkActive="active" class="alerts-link" (click)="isMenuOpen = false">
+            Alertes
+            @if (unreadAlerts > 0) {
+              <span class="badge">{{ unreadAlerts }}</span>
+            }
+          </a>
+          @if (isManager) {
+            <a routerLink="/categories" routerLinkActive="active" (click)="isMenuOpen = false">
+              Categories
+            </a>
+            <a routerLink="/suppliers" routerLinkActive="active" (click)="isMenuOpen = false">
+              Fournisseurs
+            </a>
+          }
+        </div>
+
+        <div class="nav-user">
+          @if (currentUser) {
+            <span class="user-info">
+              {{ currentUser.firstName }} {{ currentUser.lastName }}
+              <span class="user-role">({{ currentUser.role }})</span>
+            </span>
+          }
+          <button class="btn-logout" (click)="logout()">Deconnexion</button>
+        </div>
+      } @else {
+        <div class="nav-auth">
+          <a routerLink="/login" class="btn-login" (click)="isMenuOpen = false">Connexion</a>
+          <a routerLink="/register" class="btn-register" (click)="isMenuOpen = false">Inscription</a>
+        </div>
+      }
+    </div>
+  </div>
+</nav>

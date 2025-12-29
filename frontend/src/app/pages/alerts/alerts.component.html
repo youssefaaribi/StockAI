@@ -1,0 +1,68 @@
+<app-navbar></app-navbar>
+
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Alertes</h1>
+      <p>Notifications et alertes du systeme</p>
+    </div>
+    <button class="btn-secondary" (click)="markAllAsRead()">Tout marquer comme lu</button>
+  </div>
+
+  <div class="filters">
+    <select [(ngModel)]="filterSeverity">
+      <option value="">Toutes les severites</option>
+      <option value="CRITICAL">Critique</option>
+      <option value="WARNING">Avertissement</option>
+      <option value="INFO">Information</option>
+    </select>
+    <select [(ngModel)]="filterRead">
+      <option value="">Toutes</option>
+      <option value="unread">Non lues</option>
+      <option value="read">Lues</option>
+    </select>
+  </div>
+
+  @if (loading) {
+    <div class="loading"><div class="spinner"></div><p>Chargement...</p></div>
+  } @else if (error) {
+    <div class="error">{{ error }}</div>
+  } @else {
+    <div class="alerts-list">
+      @for (alert of filteredAlerts; track alert.id) {
+        <div class="alert-card" [class.read]="alert.read" [class.resolved]="alert.resolved" [class]="getSeverityClass(alert.severity)">
+          <div class="alert-icon">{{ getSeverityIcon(alert.severity) }}</div>
+          <div class="alert-content">
+            <div class="alert-header">
+              <h3>{{ alert.title }}</h3>
+              <span class="alert-type">{{ alert.type }}</span>
+            </div>
+            @if (alert.message) {
+              <p class="alert-message">{{ alert.message }}</p>
+            }
+            @if (alert.product) {
+              <p class="alert-product">Produit: {{ alert.product.name }} ({{ alert.product.sku }})</p>
+            }
+            <div class="alert-meta">
+              <span class="alert-date">{{ formatDate(alert.createdAt) }}</span>
+              @if (alert.resolved) {
+                <span class="resolved-badge">Resolu</span>
+              }
+            </div>
+          </div>
+          <div class="alert-actions">
+            @if (!alert.read) {
+              <button class="btn-icon" title="Marquer comme lu" (click)="markAsRead(alert)">✓</button>
+            }
+            @if (!alert.resolved) {
+              <button class="btn-icon" title="Resoudre" (click)="resolve(alert)">✔️</button>
+            }
+            <button class="btn-icon" title="Supprimer" (click)="deleteAlert(alert)">🗑️</button>
+          </div>
+        </div>
+      } @empty {
+        <div class="no-data">Aucune alerte</div>
+      }
+    </div>
+  }
+</div>

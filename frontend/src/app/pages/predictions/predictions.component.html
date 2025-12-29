@@ -1,0 +1,136 @@
+<app-navbar></app-navbar>
+
+<div class="page-container">
+  <div class="page-header">
+    <h1>Intelligence Artificielle</h1>
+    <p>Predictions et optimisations basees sur l'IA</p>
+  </div>
+
+  <div class="tabs">
+    <button [class.active]="activeTab === 'predictions'" (click)="setTab('predictions')">Predictions</button>
+    <button [class.active]="activeTab === 'anomalies'" (click)="setTab('anomalies')">Anomalies</button>
+    <button [class.active]="activeTab === 'optimization'" (click)="setTab('optimization')">Optimisation</button>
+    <button [class.active]="activeTab === 'reorder'" (click)="setTab('reorder')">Reappro</button>
+  </div>
+
+  @if (loading) {
+    <div class="loading"><div class="spinner"></div><p>Analyse en cours...</p></div>
+  } @else if (error) {
+    <div class="error">{{ error }}</div>
+  } @else {
+    @if (activeTab === 'predictions') {
+      <div class="controls">
+        <label>Horizon de prediction:
+          <select [(ngModel)]="predictionDays" (ngModelChange)="loadPredictions()">
+            <option [value]="7">7 jours</option>
+            <option [value]="14">14 jours</option>
+            <option [value]="30">30 jours</option>
+            <option [value]="60">60 jours</option>
+          </select>
+        </label>
+      </div>
+      <div class="cards-grid">
+        @for (pred of predictions; track pred.productId) {
+          <div class="prediction-card">
+            <div class="card-header">
+              <h3>{{ pred.productName }}</h3>
+              <span class="sku">{{ pred.sku }}</span>
+            </div>
+            <div class="card-body">
+              <div class="stat-row">
+                <span>Stock actuel:</span><strong>{{ pred.currentStock }}</strong>
+              </div>
+              <div class="stat-row">
+                <span>Demande moyenne/jour:</span><strong>{{ pred.averageDailyDemand | number:'1.1-1' }}</strong>
+              </div>
+              <div class="stat-row">
+                <span>Jours avant rupture:</span>
+                <strong [class]="getRiskClass(pred.riskLevel)">{{ pred.daysUntilStockout }}</strong>
+              </div>
+              <div class="stat-row">
+                <span>Quantite recommandee:</span><strong>{{ pred.recommendedReorderQuantity }}</strong>
+              </div>
+              <div class="risk-badge" [class]="getRiskClass(pred.riskLevel)">{{ pred.riskLevel }}</div>
+            </div>
+            @if (pred.recommendations?.length) {
+              <div class="recommendations">
+                <strong>Recommandations:</strong>
+                <ul>@for (rec of pred.recommendations; track rec) { <li>{{ rec }}</li> }</ul>
+              </div>
+            }
+          </div>
+        } @empty {
+          <div class="no-data">Aucune prediction disponible</div>
+        }
+      </div>
+    }
+
+    @if (activeTab === 'anomalies') {
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Produit</th><th>Type</th><th>Quantite</th><th>Attendu</th><th>Z-Score</th><th>Severite</th><th>Description</th></tr></thead>
+          <tbody>
+            @for (a of anomalies; track a.movementId) {
+              <tr>
+                <td>{{ a.productName }}</td>
+                <td>{{ a.movementType }}</td>
+                <td>{{ a.quantity }}</td>
+                <td>{{ a.expectedRange }}</td>
+                <td>{{ a.zScore | number:'1.2-2' }}</td>
+                <td><span class="severity-badge" [class]="'severity-' + a.severity.toLowerCase()">{{ a.severity }}</span></td>
+                <td>{{ a.description }}</td>
+              </tr>
+            } @empty { <tr><td colspan="7" class="no-data">Aucune anomalie detectee</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (activeTab === 'optimization') {
+      <div class="cards-grid">
+        @for (opt of optimizations; track opt.productId) {
+          <div class="optimization-card">
+            <h3>{{ opt.productName }}</h3>
+            <span class="sku">{{ opt.sku }}</span>
+            <div class="opt-stats">
+              <div class="stat"><span>Stock optimal:</span><strong>{{ opt.optimalSafetyStock }}</strong></div>
+              <div class="stat"><span>Point de reapprovisionnement:</span><strong>{{ opt.optimalReorderPoint }}</strong></div>
+              <div class="stat"><span>Quantite optimale:</span><strong>{{ opt.optimalOrderQuantity }}</strong></div>
+              <div class="stat savings"><span>Economies potentielles:</span><strong>{{ formatCurrency(opt.potentialSavings) }}</strong></div>
+            </div>
+            @if (opt.suggestions?.length) {
+              <ul class="suggestions">@for (s of opt.suggestions; track s) { <li>{{ s }}</li> }</ul>
+            }
+          </div>
+        } @empty { <div class="no-data">Aucune optimisation disponible</div> }
+      </div>
+    }
+
+    @if (activeTab === 'reorder') {
+      <div class="reorder-list">
+        @for (suggestion of reorderSuggestions; track suggestion.supplierId) {
+          <div class="reorder-card">
+            <div class="supplier-header">
+              <h3>{{ suggestion.supplierName }}</h3>
+              <span class="total">Total: {{ formatCurrency(suggestion.totalCost) }}</span>
+            </div>
+            <table>
+              <thead><tr><th>Produit</th><th>Stock</th><th>Quantite</th><th>Cout</th><th>Urgence</th></tr></thead>
+              <tbody>
+                @for (p of suggestion.products; track p.productId) {
+                  <tr>
+                    <td>{{ p.productName }}</td>
+                    <td>{{ p.currentStock }}</td>
+                    <td>{{ p.suggestedQuantity }}</td>
+                    <td>{{ formatCurrency(p.lineCost || 0) }}</td>
+                    <td><span class="urgency-badge" [class]="'urgency-' + p.urgency.toLowerCase()">{{ p.urgency }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @empty { <div class="no-data">Aucune suggestion de reapprovisionnement</div> }
+      </div>
+    }
+  }
+</div>

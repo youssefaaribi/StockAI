@@ -1,0 +1,128 @@
+<app-navbar></app-navbar>
+
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Mouvements de Stock</h1>
+      <p>Historique des entrees et sorties</p>
+    </div>
+    <div class="action-buttons">
+      <button class="btn-success" (click)="openModal('IN')">+ Entree</button>
+      <button class="btn-danger" (click)="openModal('OUT')">- Sortie</button>
+      <button class="btn-warning" (click)="openModal('ADJUSTMENT')">Ajustement</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <input
+      type="text"
+      placeholder="Rechercher par produit..."
+      [(ngModel)]="searchQuery"
+      class="search-input"
+    />
+    <select [(ngModel)]="filterType">
+      <option value="">Tous les types</option>
+      <option value="IN">Entree</option>
+      <option value="OUT">Sortie</option>
+      <option value="ADJUSTMENT">Ajustement</option>
+      <option value="TRANSFER">Transfert</option>
+      <option value="RETURN">Retour</option>
+      <option value="DAMAGE">Dommage</option>
+      <option value="EXPIRED">Expire</option>
+    </select>
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Chargement...</p>
+    </div>
+  } @else if (error) {
+    <div class="error">{{ error }}</div>
+  } @else {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Produit</th>
+            <th>Type</th>
+            <th>Quantite</th>
+            <th>Stock Avant</th>
+            <th>Stock Apres</th>
+            <th>Reference</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (movement of filteredMovements; track movement.id) {
+            <tr>
+              <td class="date">{{ formatDate(movement.createdAt) }}</td>
+              <td>
+                <span class="product-name">{{ movement.product?.name }}</span>
+                <span class="product-sku">{{ movement.product?.sku }}</span>
+              </td>
+              <td>
+                <span class="type-badge" [class]="getTypeClass(movement.type)">
+                  {{ getTypeLabel(movement.type) }}
+                </span>
+              </td>
+              <td class="quantity" [class.positive]="movement.type === 'IN'" [class.negative]="movement.type === 'OUT'">
+                {{ movement.type === 'IN' ? '+' : movement.type === 'OUT' ? '-' : '' }}{{ movement.quantity }}
+              </td>
+              <td>{{ movement.previousStock }}</td>
+              <td class="new-stock">{{ movement.newStock }}</td>
+              <td class="reference">{{ movement.reference || '-' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="no-data">Aucun mouvement trouve</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Nouveau mouvement - {{ getTypeLabel(formData.type) }}</h2>
+        <button class="btn-close" (click)="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        @if (formError) {
+          <div class="error-message">{{ formError }}</div>
+        }
+        <div class="form-group">
+          <label>Produit *</label>
+          <select [(ngModel)]="formData.productId">
+            <option [ngValue]="0">-- Selectionner un produit --</option>
+            @for (product of products; track product.id) {
+              <option [ngValue]="product.id">{{ product.name }} ({{ product.sku }}) - Stock: {{ product.currentStock }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantite *</label>
+          <input type="number" [(ngModel)]="formData.quantity" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Reference</label>
+          <input type="text" [(ngModel)]="formData.reference" placeholder="N° commande, bon de livraison..." />
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea [(ngModel)]="formData.notes" rows="2" placeholder="Notes supplementaires..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn-primary" (click)="saveMovement()" [disabled]="saving">
+          {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

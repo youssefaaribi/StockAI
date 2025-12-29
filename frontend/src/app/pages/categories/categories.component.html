@@ -1,0 +1,62 @@
+<app-navbar></app-navbar>
+
+<div class="page-container">
+  <div class="page-header">
+    <div><h1>Categories</h1><p>Gestion des categories de produits</p></div>
+    <button class="btn-primary" (click)="openCreateModal()">+ Nouvelle Categorie</button>
+  </div>
+
+  @if (loading) {
+    <div class="loading"><div class="spinner"></div><p>Chargement...</p></div>
+  } @else if (error) {
+    <div class="error">{{ error }}</div>
+  } @else {
+    <div class="cards-grid">
+      @for (cat of categories; track cat.id) {
+        <div class="category-card">
+          <div class="color-bar" [style.backgroundColor]="cat.color"></div>
+          <div class="card-content">
+            <h3>{{ cat.name }}</h3>
+            <p>{{ cat.description || 'Aucune description' }}</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn-icon" (click)="openEditModal(cat)">✏️</button>
+            <button class="btn-icon" (click)="delete(cat)">🗑️</button>
+          </div>
+        </div>
+      } @empty {
+        <div class="no-data">Aucune categorie</div>
+      }
+    </div>
+  }
+</div>
+
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingCategory ? 'Modifier' : 'Nouvelle' }} Categorie</h2>
+        <button class="btn-close" (click)="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        @if (formError) { <div class="error-message">{{ formError }}</div> }
+        <div class="form-group">
+          <label>Nom *</label>
+          <input type="text" [(ngModel)]="formData.name" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea [(ngModel)]="formData.description" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Couleur</label>
+          <input type="color" [(ngModel)]="formData.color" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn-primary" (click)="save()" [disabled]="saving">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
+      </div>
+    </div>
+  </div>
+}

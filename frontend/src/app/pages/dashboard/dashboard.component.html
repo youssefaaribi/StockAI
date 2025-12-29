@@ -1,0 +1,161 @@
+<app-navbar></app-navbar>
+
+<div class="dashboard-container">
+  @if (loading) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Chargement des statistiques...</p>
+    </div>
+  } @else if (error) {
+    <div class="error">
+      <p>{{ error }}</p>
+      <button (click)="loadStats()">Reessayer</button>
+    </div>
+  } @else if (stats) {
+    <div class="dashboard-header">
+      <h1>Tableau de bord</h1>
+      <p>Vue d'ensemble de votre inventaire</p>
+    </div>
+
+    <div class="stats-grid">
+      <app-stats-card
+        title="Total Produits"
+        [value]="stats.totalProducts"
+        icon="📦"
+        color="blue"
+      ></app-stats-card>
+      <app-stats-card
+        title="Valeur du Stock"
+        [value]="formatCurrency(stats.totalStockValue)"
+        icon="💰"
+        color="green"
+      ></app-stats-card>
+      <app-stats-card
+        title="Stock Faible"
+        [value]="stats.lowStockCount"
+        icon="⚠️"
+        color="orange"
+      ></app-stats-card>
+      <app-stats-card
+        title="Rupture de Stock"
+        [value]="stats.outOfStockCount"
+        icon="🚫"
+        color="red"
+      ></app-stats-card>
+      <app-stats-card
+        title="Alertes non lues"
+        [value]="stats.unreadAlerts"
+        icon="🔔"
+        color="purple"
+      ></app-stats-card>
+      <app-stats-card
+        title="Mouvements (Aujourd'hui)"
+        [value]="stats.movementsToday"
+        icon="🔄"
+        color="blue"
+      ></app-stats-card>
+    </div>
+
+    <div class="dashboard-charts">
+      <div class="chart-card">
+        <h3>Produits par Categorie</h3>
+        <div class="chart-bars">
+          @for (item of getCategoryChartData(); track item.name) {
+            <div class="bar-item">
+              <div class="bar-label">{{ item.name }}</div>
+              <div class="bar-container">
+                <div
+                  class="bar-fill"
+                  [style.width.%]="(item.value / stats.totalProducts) * 100"
+                  [style.backgroundColor]="item.color"
+                ></div>
+              </div>
+              <div class="bar-value">{{ item.value }}</div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Mouvements par Type</h3>
+        <div class="chart-legend">
+          @for (item of getMovementChartData(); track item.name) {
+            <div class="legend-item">
+              <span class="legend-color" [style.backgroundColor]="item.color"></span>
+              <span class="legend-label">{{ item.name }}</span>
+              <span class="legend-value">{{ item.value }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-tables">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Produits Critiques</h3>
+          <a routerLink="/products" class="view-all">Voir tout</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Produit</th>
+              <th>Stock</th>
+              <th>Min</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of stats.criticalProducts; track product.id) {
+              <tr>
+                <td class="sku">{{ product.sku }}</td>
+                <td>{{ product.name }}</td>
+                <td class="stock">{{ product.currentStock }}</td>
+                <td class="min-stock">{{ product.minStock }}</td>
+                <td>
+                  <span class="status-badge" [class]="getStatusClass(product.status)">
+                    {{ product.status }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="no-data">Aucun produit critique</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Alertes Recentes</h3>
+          <a routerLink="/alerts" class="view-all">Voir tout</a>
+        </div>
+        <div class="alerts-list">
+          @for (alert of stats.recentAlerts; track alert.id) {
+            <div class="alert-item" [class]="getSeverityClass(alert.severity)">
+              <div class="alert-icon">
+                @switch (alert.severity) {
+                  @case ('CRITICAL') { 🔴 }
+                  @case ('WARNING') { 🟠 }
+                  @default { 🔵 }
+                }
+              </div>
+              <div class="alert-content">
+                <div class="alert-title">{{ alert.title }}</div>
+                <div class="alert-meta">
+                  {{ alert.type }} - {{ alert.productName || 'N/A' }}
+                </div>
+              </div>
+              <div class="alert-time">{{ alert.createdAt }}</div>
+            </div>
+          } @empty {
+            <div class="no-data">Aucune alerte recente</div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

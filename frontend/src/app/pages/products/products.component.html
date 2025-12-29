@@ -1,0 +1,182 @@
+<app-navbar></app-navbar>
+
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Produits</h1>
+      <p>Gestion de l'inventaire</p>
+    </div>
+    @if (isManager) {
+      <button class="btn-primary" (click)="openCreateModal()">+ Nouveau Produit</button>
+    }
+  </div>
+
+  <div class="filters">
+    <input
+      type="text"
+      placeholder="Rechercher par nom ou SKU..."
+      [(ngModel)]="searchQuery"
+      (ngModelChange)="applyFilters()"
+      class="search-input"
+    />
+    <select [(ngModel)]="filterCategory" (ngModelChange)="applyFilters()">
+      <option value="">Toutes les categories</option>
+      @for (cat of categories; track cat.id) {
+        <option [value]="cat.id">{{ cat.name }}</option>
+      }
+    </select>
+    <select [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+      <option value="">Tous les statuts</option>
+      <option value="IN_STOCK">En stock</option>
+      <option value="LOW_STOCK">Stock faible</option>
+      <option value="REORDER">A reapprovisionner</option>
+      <option value="OUT_OF_STOCK">Rupture</option>
+    </select>
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Chargement...</p>
+    </div>
+  } @else if (error) {
+    <div class="error">{{ error }}</div>
+  } @else {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Produit</th>
+            <th>Categorie</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of filteredProducts; track product.id) {
+            <tr [class.inactive]="!product.active">
+              <td class="sku">{{ product.sku }}</td>
+              <td>
+                <div class="product-name">{{ product.name }}</div>
+                @if (product.description) {
+                  <div class="product-desc">{{ product.description }}</div>
+                }
+              </td>
+              <td>
+                @if (product.category) {
+                  <span class="category-badge" [style.backgroundColor]="product.category.color">
+                    {{ product.category.name }}
+                  </span>
+                }
+              </td>
+              <td>{{ formatCurrency(product.unitPrice) }}</td>
+              <td class="stock">
+                {{ product.currentStock }}
+                @if (product.minStock) {
+                  <span class="min-stock">/ {{ product.minStock }}</span>
+                }
+              </td>
+              <td>
+                <span class="status-badge" [class]="getStatusClass(product)">
+                  {{ getStockStatus(product) }}
+                </span>
+              </td>
+              <td class="actions">
+                @if (isManager) {
+                  <button class="btn-icon" title="Modifier" (click)="openEditModal(product)">✏️</button>
+                  <button class="btn-icon" title="Activer/Desactiver" (click)="toggleActive(product)">
+                    {{ product.active ? '🔴' : '🟢' }}
+                  </button>
+                  <button class="btn-icon" title="Supprimer" (click)="deleteProduct(product)">🗑️</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="no-data">Aucun produit trouve</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingProduct ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+        <button class="btn-close" (click)="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        @if (formError) {
+          <div class="error-message">{{ formError }}</div>
+        }
+        <div class="form-row">
+          <div class="form-group">
+            <label>SKU *</label>
+            <input type="text" [(ngModel)]="formData.sku" />
+          </div>
+          <div class="form-group">
+            <label>Nom *</label>
+            <input type="text" [(ngModel)]="formData.name" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea [(ngModel)]="formData.description" rows="2"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prix unitaire *</label>
+            <input type="number" [(ngModel)]="formData.unitPrice" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label>Prix d'achat</label>
+            <input type="number" [(ngModel)]="formData.costPrice" step="0.01" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Stock actuel</label>
+            <input type="number" [(ngModel)]="formData.currentStock" />
+          </div>
+          <div class="form-group">
+            <label>Stock minimum</label>
+            <input type="number" [(ngModel)]="formData.minStock" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Categorie</label>
+            <select [(ngModel)]="formData.categoryId">
+              <option [ngValue]="undefined">-- Aucune --</option>
+              @for (cat of categories; track cat.id) {
+                <option [ngValue]="cat.id">{{ cat.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fournisseur</label>
+            <select [(ngModel)]="formData.supplierId">
+              <option [ngValue]="undefined">-- Aucun --</option>
+              @for (sup of suppliers; track sup.id) {
+                <option [ngValue]="sup.id">{{ sup.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn-primary" (click)="saveProduct()" [disabled]="saving">
+          {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

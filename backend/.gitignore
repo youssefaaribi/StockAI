@@ -1,0 +1,22 @@
+# Compiled class files
+target/
+*.class
+
+# Log files
+*.log
+
+# Package files
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Maven
+.mvn/repository
+
+# OS
+.DS_Store
+Thumbs.db

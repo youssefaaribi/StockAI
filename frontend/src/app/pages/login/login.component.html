@@ -1,0 +1,58 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <span class="logo">📦</span>
+      <h1>StockAI</h1>
+      <p>Gestion intelligente de stock</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="login-form">
+      @if (error) {
+        <div class="error-message">{{ error }}</div>
+      }
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="votre@email.com"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input
+          type="password"
+          id="password"
+          [(ngModel)]="password"
+          name="password"
+          placeholder="Votre mot de passe"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-login" [disabled]="loading">
+        @if (loading) {
+          <span>Connexion en cours...</span>
+        } @else {
+          <span>Se connecter</span>
+        }
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <p>Pas encore de compte ? <a routerLink="/register">Creer un compte</a></p>
+    </div>
+
+    <div class="demo-credentials">
+      <p><strong>Comptes de demonstration :</strong></p>
+      <p>Admin: admin&#64;stockai.com / admin123</p>
+      <p>Manager: manager&#64;stockai.com / manager123</p>
+      <p>User: user&#64;stockai.com / user123</p>
+    </div>
+  </div>
+</div>

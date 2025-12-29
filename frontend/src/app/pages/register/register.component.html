@@ -1,0 +1,89 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-header">
+      <span class="logo">📦</span>
+      <h1>StockAI</h1>
+      <p>Creer un compte</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="register-form">
+      @if (error) {
+        <div class="error-message">{{ error }}</div>
+      }
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">Prenom</label>
+          <input
+            type="text"
+            id="firstName"
+            [(ngModel)]="firstName"
+            name="firstName"
+            placeholder="Votre prenom"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Nom</label>
+          <input
+            type="text"
+            id="lastName"
+            [(ngModel)]="lastName"
+            name="lastName"
+            placeholder="Votre nom"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="votre@email.com"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input
+          type="password"
+          id="password"
+          [(ngModel)]="password"
+          name="password"
+          placeholder="Minimum 6 caracteres"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirmer le mot de passe</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          name="confirmPassword"
+          placeholder="Confirmez votre mot de passe"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-register" [disabled]="loading">
+        @if (loading) {
+          <span>Inscription en cours...</span>
+        } @else {
+          <span>S'inscrire</span>
+        }
+      </button>
+    </form>
+
+    <div class="register-footer">
+      <p>Deja un compte ? <a routerLink="/login">Se connecter</a></p>
+    </div>
+  </div>
+</div>
